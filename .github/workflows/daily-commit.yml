@@ -4,7 +4,7 @@ on:
   schedule:
     # Runs daily at 04:30 UTC (10:00 AM IST)
     - cron: '30 4 * * *'
-  workflow_dispatch: # Lets you test it immediately from the Actions tab
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -17,14 +17,19 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Update file
-        run: |
-          echo "Updated on $(date -u)" >> activity.log
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Generate daily Java problem
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node scripts/generate-daily-java.js
 
       - name: Commit and push as yourself
         run: |
           git config --global user.name "pondurupurnachandrarao-cmd"
           git config --global user.email "pondurupurnachandrarao@gmail.com"
-          git add activity.log
-          git commit -m "chore: daily update $(date -u +'%Y-%m-%d')"
-          git push
+          git add solutions/
+          git diff --quiet && git diff --staged --quiet || (git commit -m "feat: daily Java DSA problem $(date -u +'%Y-%m-%d')" && git push)
