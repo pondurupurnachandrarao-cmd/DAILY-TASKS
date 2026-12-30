@@ -1,0 +1,30 @@
+name: Daily Contribution
+
+on:
+  schedule:
+    # Runs daily at 04:30 UTC (10:00 AM IST)
+    - cron: '30 4 * * *'
+  workflow_dispatch: # Lets you test it immediately from the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  daily-update:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Update file
+        run: |
+          echo "Updated on $(date -u)" >> activity.log
+
+      - name: Commit and push as yourself
+        run: |
+          git config --global user.name "pondurupurnachandrarao-cmd"
+          git config --global user.email "pondurupurnachandrarao@gmail.com"
+          git add activity.log
+          git commit -m "chore: daily update $(date -u +'%Y-%m-%d')"
+          git push
